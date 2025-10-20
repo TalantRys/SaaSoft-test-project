@@ -3,7 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 
 /* import font awesome icon component */
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { FontAwesomeIcon, FontAwesomeLayers, FontAwesomeLayersText } from '@fortawesome/vue-fontawesome'
 
 /* add fontawesome core */
 import { library } from '@fortawesome/fontawesome-svg-core'
@@ -17,6 +17,8 @@ library.add(fas, far, fab)
 
 const app = createApp(App)
 app.component('font-awesome-icon', FontAwesomeIcon)
+app.component('font-awesome-layers', FontAwesomeLayers)
+app.component('font-awesome-layer-text', FontAwesomeLayersText)
 app.use(createPinia())
 
 app.mount('#app')
