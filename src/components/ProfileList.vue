@@ -24,6 +24,7 @@ const profileStore = useProfileStore()
         :type="item.type"
         :login="item.login"
         :password="item.password"
+        @delete="profileStore.deleteProfile(item.id)"
       />
     </tbody>
   </table>

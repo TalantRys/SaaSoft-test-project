@@ -3,12 +3,14 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { ref, reactive, computed } from 'vue'
 
 const props = defineProps({
-  id: Number,
+  id: String,
   mark: String,
   type: String,
   login: String,
   password: String,
 })
+
+const emit = defineEmits(['delete'])
 
 const passIsHidden = ref(true)
 
@@ -99,7 +101,7 @@ const onTypeChange = () => {
       />
     </td>
     <td>
-      <button type="button" class="cursor-pointer" :data-profile-id="id">
+      <button type="button" class="cursor-pointer" v-on:click="emit('delete')">
         <font-awesome-icon icon="fa-regular fa-trash-can" size="lg" />
       </button>
     </td>
