@@ -1,37 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+// import { ref } from 'vue';
 import ProfileItem from './ProfileItem.vue'
-const profiles = ref([
-  {
-    id: 1,
-    mark: 'xxx',
-    type: 'ldap',
-    login: '123',
-    password: '222222222',
-  },
-  {
-    id: 2,
-    mark: 'xxx',
-    type: 'local',
-    login: '1232',
-    password: '222222222',
-  },
-])
+import { useProfileStore } from '@/stores/profile'
+const profileStore = useProfileStore()
 </script>
 <template>
   <table class="w-full">
-    <thead class="table-header-group">
-      <tr class="table-row *:text-gray-400 *:px-1">
-        <td class="table-cell text-left">Метки</td>
-        <td class="table-cell text-left">Тип записи</td>
-        <td class="table-cell text-left">Логин</td>
-        <td class="table-cell text-left">Пароль</td>
-        <td class="table-cell text-left"></td>
+    <thead>
+      <tr class="*:text-gray-400 *:px-1">
+        <td class="text-left">Метки</td>
+        <td class="text-left">Тип записи</td>
+        <td class="text-left">Логин</td>
+        <td class="text-left">Пароль</td>
+        <td class="text-left"></td>
       </tr>
     </thead>
-    <tbody class="table-row-group">
+    <tbody>
       <ProfileItem
-        v-for="item in profiles"
+        v-for="item in profileStore.getProfiles"
         :key="item.id"
         :id="item.id"
         :mark="item.mark"

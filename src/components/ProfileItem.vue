@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 
-defineProps({
+const props = defineProps({
   id: Number,
   mark: String,
   type: String,
@@ -10,31 +10,76 @@ defineProps({
   password: String,
 })
 
-const options = reactive({
-  local: 'Локальная',
-  ldap: 'LDAP',
-})
-
-const selected = ref(options.local)
 const passIsHidden = ref(true)
 
+const options = {
+  local: 'Локальная',
+  ldap: 'LDAP',
+}
+
+const inputs = reactive({
+  id: props.id,
+  mark: props.mark,
+  selected: props.type,
+  login: { value: props.login, isValid: false },
+  password: { value: props.password, isValid: false },
+})
+
+const inputStatusClass = computed(() => ({
+  'border-red-400':
+    !inputs.login.isValid || (inputs.selected === 'local' ? !inputs.password.isValid : false)
+}))
+
+const validateInputs = (e: Event) => {
+  const target = e.target as HTMLInputElement
+  switch (target.name) {
+    case 'login':
+    case 'password':
+      inputs[target.name].isValid = target.checkValidity()
+      break
+  }
+}
+
+const onTypeChange = () => {
+  if (inputs.selected === 'ldap') {
+    inputs.password.value = ''
+    inputs.password.isValid = true
+  }
+}
 </script>
 <template>
-  <tr class="table-row *:p-1">
-    <td class="table-cell">
-      <input class="input" type="text" name="mark" :value="mark" />
+  <tr class="*:p-1">
+    <td>
+      <input
+        placeholder="XXX"
+        class="input"
+        type="text"
+        name="mark"
+        v-model="inputs.mark"
+        max="50"
+      />
     </td>
-    <td class="table-cell">
-      <select class="input" name="type" v-model="selected">
-        <option v-for="(option, key, index) in options" :key="index" :selected="key === type">
+    <td>
+      <select class="input" name="type" v-model="inputs.selected" @blur="onTypeChange">
+        <option v-for="(option, key, index) in options" :key="index" :value="key">
           {{ option }}
         </option>
       </select>
     </td>
-    <td class="table-cell" :colspan="selected === options.ldap ? '2' : ''">
-      <input class="input" type="text" name="login" :value="login" />
+    <td :colspan="inputs.selected === 'ldap' ? '2' : '1'">
+      <input
+        placeholder="Введите логин"
+        class="input"
+        :class="inputStatusClass"
+        required
+        max="100"
+        type="text"
+        name="login"
+        v-model="inputs.login.value"
+        @blur="validateInputs"
+      />
     </td>
-    <td class="table-cell relative" v-if="selected === options.local">
+    <td class="relative" v-if="inputs.selected === 'local'">
       <font-awesome-icon
         icon="fa-regular fa-eye-slash"
         class="absolute top-3 right-3 cursor-pointer"
@@ -42,13 +87,18 @@ const passIsHidden = ref(true)
         v-on:click="passIsHidden = !passIsHidden"
       />
       <input
+        placeholder="Введите пароль"
         class="input"
-        :type="passIsHidden ? 'password' : 'text'"
+        :class="inputStatusClass"
+        required
+        max="100"
         name="password"
-        :value="password"
+        :type="passIsHidden ? 'password' : 'text'"
+        v-model="inputs.password.value"
+        @blur="validateInputs"
       />
     </td>
-    <td class="table-cell">
+    <td>
       <button type="button" class="cursor-pointer" :data-profile-id="id">
         <font-awesome-icon icon="fa-regular fa-trash-can" size="lg" />
       </button>
