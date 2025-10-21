@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// import { ref } from 'vue';
 import ProfileItem from './ProfileItem.vue'
 import { useProfileStore } from '@/stores/profile'
 const profileStore = useProfileStore()
@@ -24,6 +23,7 @@ const profileStore = useProfileStore()
         :type="item.type"
         :login="item.login"
         :password="item.password"
+        @update="profileStore.updateProfile"
         @delete="profileStore.deleteProfile(item.id)"
       />
     </tbody>

@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, toRaw } from 'vue'
 
 const props = defineProps({
   id: String,
-  mark: String,
+  mark: Array,
   type: String,
   login: String,
   password: String,
 })
 
-const emit = defineEmits(['delete'])
+const emit = defineEmits(['update', 'delete'])
 
 const passIsHidden = ref(true)
 
@@ -21,16 +21,32 @@ const options = {
 
 const inputs = reactive({
   id: props.id,
-  mark: props.mark,
-  selected: props.type,
+  mark: props.mark?.map((item) => item.text).join('; '),
+  type: props.type,
   login: { value: props.login, isValid: false },
   password: { value: props.password, isValid: false },
 })
 
+const isValid = () =>
+  !inputs.login.isValid || (inputs.type === 'local' ? !inputs.password.isValid : false)
+
 const inputStatusClass = computed(() => ({
-  'border-red-400':
-    !inputs.login.isValid || (inputs.selected === 'local' ? !inputs.password.isValid : false)
+  'border-red-400': isValid(),
 }))
+
+const parseMark = () =>
+  inputs.mark
+    ?.split(';')
+    .map((item) => ({ text: item.trim() }))
+    .filter((item) => item.text.length > 0)
+
+const updateStore = () =>
+  emit('update', {
+    ...toRaw(inputs),
+    mark: parseMark(),
+    login: inputs.login.value,
+    password: inputs.password.value,
+  })
 
 const validateInputs = (e: Event) => {
   const target = e.target as HTMLInputElement
@@ -40,10 +56,13 @@ const validateInputs = (e: Event) => {
       inputs[target.name].isValid = target.checkValidity()
       break
   }
+  if (!isValid()) {
+    updateStore()
+  }
 }
 
 const onTypeChange = () => {
-  if (inputs.selected === 'ldap') {
+  if (inputs.type === 'ldap') {
     inputs.password.value = ''
     inputs.password.isValid = true
   }
@@ -57,18 +76,19 @@ const onTypeChange = () => {
         class="input"
         type="text"
         name="mark"
-        v-model="inputs.mark"
         max="50"
+        @blur="validateInputs"
+        v-model="inputs.mark"
       />
     </td>
     <td>
-      <select class="input" name="type" v-model="inputs.selected" @blur="onTypeChange">
+      <select class="input" name="type" v-model="inputs.type" @blur="onTypeChange">
         <option v-for="(option, key, index) in options" :key="index" :value="key">
           {{ option }}
         </option>
       </select>
     </td>
-    <td :colspan="inputs.selected === 'ldap' ? '2' : '1'">
+    <td :colspan="inputs.type === 'ldap' ? '2' : '1'">
       <input
         placeholder="Введите логин"
         class="input"
@@ -81,7 +101,7 @@ const onTypeChange = () => {
         @blur="validateInputs"
       />
     </td>
-    <td class="relative" v-if="inputs.selected === 'local'">
+    <td class="relative" v-if="inputs.type === 'local'">
       <font-awesome-icon
         icon="fa-regular fa-eye-slash"
         class="absolute top-3 right-3 cursor-pointer"

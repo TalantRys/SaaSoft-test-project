@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 
 export type Profile = {
   id: string
-  mark: string
+  mark: Array<object>
   type: string
   login: string
   password: string
@@ -20,11 +20,15 @@ export const useProfileStore = defineStore('profileStore', {
     addEmptyProfile() {
       this.profiles.push({
         id: crypto.randomUUID(),
-        mark: '',
+        mark: [],
         type: 'local',
         login: '',
         password: '',
       })
+    },
+    updateProfile(values: Profile) {
+      const index = this.profiles.findIndex((item) => item.id === values.id)
+      this.profiles[index] = values
     },
     deleteProfile(id: string) {
       this.profiles = this.profiles.filter((item) => item.id !== id)
