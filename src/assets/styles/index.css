@@ -3,4 +3,12 @@
 
 body{
   padding-top: 5vw;
+  font-family: 'Verdana', sans-serif;
+}
+
+.button{
+  @apply border rounded-sm w-10 h-10;
+}
+.input{
+  @apply border rounded-md p-2 w-full h-10;
 }
