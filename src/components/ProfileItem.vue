@@ -23,8 +23,8 @@ const inputs = reactive({
   id: props.id,
   mark: props.mark?.map((item) => item.text).join('; '),
   type: props.type,
-  login: { value: props.login, isValid: false },
-  password: { value: props.password, isValid: false },
+  login: { value: props.login, isValid: !!props.login },
+  password: { value: props.password, isValid: !!props.password },
 })
 
 const isValid = () =>

@@ -2,6 +2,17 @@
 import ProfileItem from './ProfileItem.vue'
 import { useProfileStore } from '@/stores/profile'
 const profileStore = useProfileStore()
+
+profileStore.$subscribe(
+  (mutation, state) => {
+    // Фильтруем пустые профили перед сохранением
+    const filteredProfiles = state.profiles.filter((profile) =>
+      profile.type === 'local' ? profile.login && profile.password : profile.login,
+    )
+    localStorage.setItem('profiles', JSON.stringify(filteredProfiles))
+  },
+  { deep: true },
+)
 </script>
 <template>
   <table class="w-full">

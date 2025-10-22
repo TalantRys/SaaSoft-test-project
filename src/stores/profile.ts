@@ -8,9 +8,17 @@ export type Profile = {
   password: string
 }
 export const useProfileStore = defineStore('profileStore', {
-  state: () => ({
-    profiles: [] as Profile[],
-  }),
+  state: () => {
+    const data = localStorage.getItem('profiles')
+    const stored = data ? JSON.parse(data) : []
+    // Фильтруем пустые профили при инициализации
+    const filteredStored = stored.filter((profile: Profile) =>
+      profile.type === 'local' ? profile.login && profile.password : profile.login,
+    )
+    return {
+      profiles: filteredStored as Profile[],
+    }
+  },
   getters: {
     getProfiles(): Profile[] {
       return this.profiles
